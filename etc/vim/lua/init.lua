@@ -15,6 +15,30 @@ require'gitsigns'.setup {
   signcolumn = false,
 }
 
+require'diffview'.setup {
+  keymaps = {
+    view = {
+      {
+        'n',
+        'dp',
+        function()
+          local count = vim.v.count > 0 and vim.v.count or ''
+
+          vim.cmd.normal { count .. 'dp', bang = true }
+
+          local stage = require'diffview.vcs.rev'.RevType.STAGE
+
+          for _, file in ipairs(require'diffview.lib'.get_current_view().cur_layout:files()) do
+            if file.rev.type == stage and file:is_valid() and vim.bo[file.bufnr].modified then
+              vim.api.nvim_buf_call(file.bufnr, vim.cmd.write)
+            end
+          end
+        end,
+      },
+    },
+  },
+}
+
 vim.g.rustaceanvim = {
   server = {
     default_settings = {
