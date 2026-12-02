@@ -336,6 +336,7 @@ nnoremap <leader>al <cmd>SidewaysLeft<cr>|                 " move function argum
 nnoremap <leader>ar <cmd>SidewaysRight<cr>|                " move function argument right
 nnoremap <leader>bd <cmd>bd<cr>|                           " buffer delete
 nnoremap <leader>cx :!chmod u+x %<cr>|                     " chmod +x current file
+nnoremap <leader>dv <cmd>DiffviewOpen<cr>|                 " open diff view
 nnoremap <leader>ff gqae<cr>|                              " fix formatting
 nnoremap <leader>fp gqip|                                  " fix/format paragraph
 nnoremap <leader>ft <cmd>retab<cr>|                        " fix tabs
