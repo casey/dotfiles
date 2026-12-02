@@ -212,17 +212,17 @@ let c_no_curly_error = 1 " {} inside [] or () is not an error
 let g:CargoLimitVerbosity = 2 " suppress cargo limit startup message
 let g:eunuch_no_maps = 1 " disable auto-shebang
 let g:gist_post_private = 1 " make gists private by default
-let g:gitgutter_enabled = 0 " enable gitgutter by default
+let g:gitgutter_enabled = 0 " disable gitgutter by default
 let g:hexmode_patterns = '*.wasm' " open wasm files in hexmode
 let g:incsearch#auto_nohlsearch = 1 " turn off hlsearch
 let g:investigate_use_dash = 1 " make investigate use dash on macos
 let g:pastedtext_select_key = 'gl' " use gl for last pasted text mappings
 let g:qf_bufname_or_text = 2 " filter only on quickfix text
 let g:rust_recommended_style = 0 " use 2 space instead of 4 space tabs
-let g:rustfmt_autosave = 0 " run rustfmt on save
+let g:rustfmt_autosave = 0 " don't run rustfmt on save
 let g:surround_indent = 0 " don't indent with '=' after surrounding
 let g:tmux_navigator_no_mappings = 1 " disable default tmux navigator mappings
-let g:trouble = 0 " enable trouble
+let g:trouble = 0 " disable trouble
 let g:undotree_WindowLayout = 2 " put undotree on left with full width diff
 let g:vim_markdown_auto_insert_bullets = 0 " don't insert list bullets
 let g:vim_markdown_folding_disabled = 1 " disable folding in markdown
@@ -239,7 +239,7 @@ let g:grepper        = {}
 let g:grepper.prompt = 1
 let g:grepper.tools  = ['rg', 'git']
 
-let g:rooter_resolve_links                          = 0         " follow symlinks
+let g:rooter_resolve_links                          = 0         " don't follow symlinks
 let g:rooter_change_directory_for_non_project_files = 'current' " autochdir if not a project file
 let g:rooter_silent_chdir                           = 1         " not message when chdiring
 
@@ -247,10 +247,10 @@ let g:rooter_patterns = ['.git', '.git/', 'justfile', 'Cargo.toml'] " stop patte
 
 let g:ale_completion_enabled           = 0 " disable completion
 let g:ale_fix_on_save                  = 1 " fix on save
-let g:ale_lint_on_enter                = 0 " lint when entering a new file
+let g:ale_lint_on_enter                = 0 " don't lint when entering a new file
 let g:ale_lint_on_filetype_changed     = 0 " don't lint on filetype changed
 let g:ale_lint_on_insert_leave         = 0 " don't lint when leaving insert mode
-let g:ale_lint_on_save                 = 0 " lint on save
+let g:ale_lint_on_save                 = 0 " don't lint on save
 let g:ale_lint_on_text_changed         = 0 " don't lint when text is changed
 let g:ale_rust_cargo_check_all_targets = 1 " run cargo check with all targets
 let g:ale_set_highlights               = 0 " don't set highlights for lints
@@ -264,7 +264,7 @@ let g:ale_fixers = {
 \ 'rust': ['rustfmt'],
 \}
 
-" ale fixers
+" ale linters
 let g:ale_linters = { 'rust': ['rls'], 'fish': [] }
 
 " cursor styling
@@ -309,7 +309,7 @@ nnoremap <silent> <c-l> <cmd>BufferNext<cr>
 
 " objects
 " free g?:        byzjk
-" free a? and i?: dfghijkmoqruvxyz
+" free a? and i?: dfghijkmoruvxyz
 
 " non-recursive mappings
 inoremap <c-g><c-e> <cmd>call Emoji()<cr>|                 " insert emoji
@@ -320,7 +320,7 @@ nnoremap <c-b> <c-o>|                                      " jump back
 nnoremap <c-f> <c-i>|                                      " jump forward
 nnoremap <c-k> <cmd>AllLines<cr>|                          " search lines
 nnoremap <c-p> <cmd>Telescope find_files<cr>|              " search files
-nnoremap <c-s> <cmd>call CorrectSpellingError()<cr>|       " correct spelling error or search symbols
+nnoremap <c-s> <cmd>call CorrectSpellingError()<cr>|       " correct spelling error
 nnoremap <leader> <nop>|                                   " reserve for three-key mappings
 nnoremap <leader>" <cmd>vsplit<cr>|                        " vertical split
 nnoremap <leader>.. <cmd>cd ..<cr>|                        " go up one directory
@@ -369,7 +369,7 @@ nnoremap <leader>sc <cmd>Commands<cr>|                     " search commands
 nnoremap <leader>sf <cmd>Files<cr>|                        " search files
 nnoremap <leader>sg <cmd>Commits<cr>|                      " search git
 nnoremap <leader>sh <cmd>History:<cr>|                     " search command history
-nnoremap <leader>sl <cmd>Lines<cr>|                        " lines in current buffer
+nnoremap <leader>sl <cmd>Lines<cr>|                        " search lines in loaded buffers
 nnoremap <leader>ss <cmd>call SynStack()<cr>|              " show highlight group names
 nnoremap <leader>st <cmd>Tags<cr>|                         " search ctags
 nnoremap <leader>sv <cmd>source $MYVIMRC<cr><cmd>nohl<cr>| " source ~/.vimrc
@@ -381,7 +381,7 @@ nnoremap <leader>th <cmd>Hexmode<cr>|                      " toggle hex mode
 nnoremap <leader>ti <cmd>call ToggleInterface()<cr>|       " toggle interface elements
 nnoremap <leader>tl <cmd>call ToggleLineWrap()<cr>|        " toggle line wrapping
 nnoremap <leader>tn <cmd>call ToggleLineNumbers()<cr>|     " toggle line numbers
-nnoremap <leader>tr <cmd>call ToggleRelativeNumbers()<cr>| " toggle line numbers
+nnoremap <leader>tr <cmd>call ToggleRelativeNumbers()<cr>| " toggle relative line numbers
 nnoremap <leader>ts <cmd>setlocal spell!<cr>|              " toggle spelling
 nnoremap <leader>tt <cmd>Boilerplate<cr>|                  " toggle boilerplate template highlighting
 nnoremap <leader>tu <cmd>UndotreeToggle<cr>|               " toggle undotree
@@ -403,7 +403,7 @@ vnoremap j gj|                                             " go to next screen l
 vnoremap k gk|                                             " go to previous screen line
 xnoremap x d|                                              " cut operation
 
-" show documentation in preview window.
+" show help for word under cursor in vim and help files
 nnoremap <silent> K <cmd>call ShowDocumentation()<CR>
 
 " edit named files
@@ -513,7 +513,7 @@ if has('nvim')
   " set viminfo file name for neovim
   set viminfo +=n~/.config/nvim/viminfo
 
-  " backup directory location
+  " undo directory location
   set undodir =~/.config/nvim/undo
 
   " tmux navigator bindings
@@ -543,7 +543,7 @@ if has('nvim')
 else
   " settings
   set viminfo +=n~/.vim/viminfo " set viminfo file name
-  set undodir =~/.vim/undo " backup directory location
+  set undodir =~/.vim/undo " undo directory location
 
   " tmux navigator bindings
   nnoremap <silent> <m-h> <cmd>TmuxNavigateLeft<cr>
