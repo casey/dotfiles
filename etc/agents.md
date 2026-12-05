@@ -185,7 +185,7 @@ Git
 ---
 
 Do not commit changes, amend history, or stage or unstage changes, or use the
-stash unless explicitly asked.
+stash unless explicitly asked. However, please use `git mv` to move files.
 
 Do not push commits, create issues, open PRs, or mutate state on GitHub unless
 explicitly asked.
