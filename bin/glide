@@ -7,104 +7,88 @@ edition = "2024"
 opt-level = 3
 
 [dependencies]
+base64 = "0.23.1"
 chrono = "0.4"
+rmp-serde = "1.3.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ---
 
 use {
+  base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine},
   chrono::{Local, NaiveDate},
-  serde::Deserialize,
-  std::process::{exit, Command},
+  serde::{de::DeserializeOwned, Deserialize},
+  std::{
+    io::{self, Write},
+    process::{exit, Command},
+  },
 };
 
-const COUNT: u64 = 150;
-const START: &str = "2026-03-02";
-
-const QUERY: &str = "
-{
-  viewer {
-    notificationThreads(first: 100, filterBy: { statuses: [READ, UNREAD] }) {
-      totalCount
-      nodes {
-        id
-        title
-        url
-        subject {
-          ... on Issue {
-            number
-            repository {
-              nameWithOwner
-            }
-          }
-          ... on PullRequest {
-            number
-            repository {
-              nameWithOwner
-            }
-          }
-          ... on Discussion {
-            number
-            repository {
-              nameWithOwner
-            }
-          }
-        }
-      }
-    }
-  }
-}";
+const COUNT: u64 = 14;
+const START: &str = "2026-12-05";
 
 #[derive(Deserialize)]
-struct Response {
-  data: Data,
-}
-
-#[derive(Deserialize)]
-struct Data {
-  viewer: Viewer,
-}
-
-#[derive(Deserialize)]
-struct Viewer {
-  #[serde(rename = "notificationThreads")]
-  notification_threads: NotificationThreads,
-}
-
-#[derive(Deserialize)]
-struct NotificationThreads {
-  #[serde(rename = "totalCount")]
-  total_count: u64,
-  nodes: Vec<Node>,
-}
-
-#[derive(Deserialize)]
-struct Node {
+struct Thread {
   id: String,
-  title: String,
-  url: String,
-  subject: Option<Subject>,
-}
-
-#[derive(Deserialize)]
-struct Subject {
-  number: Option<u64>,
-  repository: Option<Repository>,
+  repository: Repository,
+  subject: Subject,
 }
 
 #[derive(Deserialize)]
 struct Repository {
-  #[serde(rename = "nameWithOwner")]
-  name_with_owner: String,
+  full_name: String,
 }
 
-fn main() {
-  let start = START.parse::<NaiveDate>().unwrap();
-  let today = Local::now().date_naive();
-  let days = u64::try_from((today - start).num_days()).unwrap() + 1;
+#[derive(Deserialize)]
+struct Subject {
+  #[serde(rename = "type")]
+  kind: String,
+  title: String,
+  url: Option<String>,
+}
 
+#[derive(Deserialize)]
+struct Page {
+  html_url: String,
+  number: Option<u64>,
+}
+
+#[derive(Deserialize)]
+struct Advisory {
+  html_url: String,
+  summary: String,
+}
+
+#[derive(Deserialize)]
+struct User {
+  id: u64,
+}
+
+impl Thread {
+  fn page(&self) -> Option<Page> {
+    if let Some(url) = &self.subject.url {
+      gh(&[url])
+    } else if self.subject.kind == "RepositoryAdvisory" {
+      gh::<Vec<Advisory>>(&[
+        "--paginate",
+        &format!("repos/{}/security-advisories", self.repository.full_name),
+      ])?
+      .into_iter()
+      .find(|advisory| advisory.summary == self.subject.title)
+      .map(|advisory| Page {
+        html_url: advisory.html_url,
+        number: None,
+      })
+    } else {
+      None
+    }
+  }
+}
+
+fn gh<T: DeserializeOwned>(args: &[&str]) -> Option<T> {
   let output = Command::new("gh")
-    .args(["api", "graphql", "-f", &format!("query={QUERY}")])
+    .arg("api")
+    .args(args)
     .output()
     .unwrap_or_else(|e| {
       eprintln!("Error: couldn't run 'gh': {e}");
@@ -112,20 +96,31 @@ fn main() {
     });
 
   if !output.status.success() {
-    eprintln!(
-      "Error: gh api failed: {}",
-      String::from_utf8_lossy(&output.stderr)
-    );
-    exit(1);
+    io::stderr().write_all(&output.stderr).unwrap();
+    return None;
   }
 
-  let response = serde_json::from_slice::<Response>(&output.stdout).unwrap_or_else(|e| {
+  Some(serde_json::from_slice(&output.stdout).unwrap_or_else(|e| {
     eprintln!("Error: couldn't parse response: {e}");
     exit(1);
-  });
+  }))
+}
 
-  let current = response.data.viewer.notification_threads.total_count;
-  let target = COUNT.saturating_sub(days * 4);
+fn referrer(thread: &str, user: u64) -> String {
+  let id = rmp_serde::to_vec(&(0, user, format!("{thread}:{user}"))).unwrap();
+  format!("NT_{}", URL_SAFE_NO_PAD.encode(id))
+}
+
+fn main() {
+  let start = START.parse::<NaiveDate>().unwrap();
+  let today = Local::now().date_naive();
+  let days = u64::try_from((today - start).num_days()).unwrap() + 1;
+
+  let threads = gh::<Vec<Thread>>(&["--paginate", "notifications?all=true&is_done=false"])
+    .unwrap_or_else(|| exit(1));
+
+  let current = u64::try_from(threads.len()).unwrap();
+  let target = COUNT.saturating_sub(days);
   let diff = current.saturating_sub(target);
 
   println!("📅 {days}");
@@ -133,22 +128,41 @@ fn main() {
   println!("🎯 {target}");
   println!("📋 {diff}");
 
-  if let Some(node) = (diff > 0)
-    .then(|| response.data.viewer.notification_threads.nodes.first())
-    .flatten()
-  {
-    if let Some(subject) = &node.subject {
-      if let (Some(number), Some(repo)) = (subject.number, &subject.repository) {
-        println!("{} #{} {}", repo.name_with_owner, number, node.title);
-      } else {
-        println!("{}", node.title);
-      }
+  if let Some(thread) = (diff > 0).then(|| threads.first()).flatten() {
+    let repository = &thread.repository.full_name;
+    let title = &thread.subject.title;
+    let page = thread.page();
+
+    if let Some(number) = page.as_ref().and_then(|page| page.number) {
+      println!("{repository} #{number} {title}");
     } else {
-      println!("{}", node.title);
+      println!("{repository} {title}");
     }
-    Command::new("open")
-      .arg(format!("{}?notification_referrer_id={}", node.url, node.id))
-      .status()
-      .ok();
+
+    let url = if let Some(page) = page {
+      let user = gh::<User>(&["user"]).unwrap_or_else(|| exit(1));
+      format!(
+        "{}?notification_referrer_id={}",
+        page.html_url,
+        referrer(&thread.id, user.id),
+      )
+    } else {
+      format!("https://github.com/notifications?query=repo:{repository}")
+    };
+
+    Command::new("open").arg(url).status().ok();
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn referrer_encoding() {
+    assert_eq!(
+      referrer("6432341615", 237487),
+      "NT_kwDOAAOfr7E2NDMyMzQxNjE1OjIzNzQ4Nw",
+    );
   }
 }
