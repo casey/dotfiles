@@ -79,6 +79,14 @@ emoji:
 defaults:
   # set corner radius to 10
   defaults write -g NSConvolutionOverride1 -float 10
+  # disable background activity notification in dock
+  sudo mkdir -p /Library/Preferences/FeatureFlags/Domain
+  sudo defaults \
+    write \
+    /Library/Preferences/FeatureFlags/Domain/LaunchServices.plist \
+    quitreally \
+    -dict Enabled \
+    -bool false
 
 dia-x2160:
   #!/usr/bin/env bash
