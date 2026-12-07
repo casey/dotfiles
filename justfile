@@ -1,3 +1,5 @@
+set ignore-comments
+
 bootstrap:
   ./bootstrap
 
@@ -74,9 +76,9 @@ emoji:
     | cargo run --quiet --package emoji \
     > etc/vim/data/telescope-sources/emoji.json
 
-disable-power-chime:
-  defaults write com.apple.PowerChime ChimeOnNoHardware -bool true
-  killall PowerChime
+defaults:
+  # set corner radius to 10
+  defaults write -g NSConvolutionOverride1 -float 10
 
 dia-x2160:
   #!/usr/bin/env bash

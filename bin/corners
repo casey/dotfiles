@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+
+exec defaults write -g NSConvolutionOverride1 -float 10
