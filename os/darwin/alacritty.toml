@@ -4,7 +4,7 @@ import = [
 ]
 
 [bell]
-animation = "EaseOutExpo"
+animation = "easeoutexpo"
 duration = 0
 
 [colors]
@@ -47,26 +47,26 @@ regex = '''
 '''
 
 [hints.enabled.binding]
-key = "U"
-mods = "Control|Shift"
+key = "u"
+mods = "control|shift"
 
 [hints.enabled.mouse]
 enabled = true
-mods = "None"
+mods = "none"
 
 [keyboard]
 bindings = [
-  { mods = "Command", key = "C", action = "Copy" },
-  { mods = "Command", key = "Equals", action = "IncreaseFontSize" },
-  { mods = "Command", key = "Key0", action = "ResetFontSize" },
-  { mods = "Command", key = "Minus", action = "DecreaseFontSize" },
-  { mods = "Command", key = "Q", action = "Quit" },
-  { mods = "Command", key = "V", action = "Paste" },
-  { mods = "Command", key = "W", action = "Quit" },
+  { mods = "command", key = "c", action = "copy" },
+  { mods = "command", key = "Equals", action = "increasefontsize" },
+  { mods = "command", key = "Key0", action = "resetfontsize" },
+  { mods = "command", key = "Minus", action = "decreasefontsize" },
+  { mods = "command", key = "q", action = "quit" },
+  { mods = "command", key = "v", action = "paste" },
+  { mods = "command", key = "w", action = "quit" },
 ]
 
 [mouse]
-bindings = [ { mouse = "Middle", action = "PasteSelection" } ]
+bindings = [ { mouse = "Middle", action = "pasteselection" } ]
 hide_when_typing = true
 
 [selection]
@@ -79,7 +79,8 @@ program = "/opt/homebrew/bin/zsh"
 [window]
 decorations = "buttonless"
 dynamic_padding = true
-option_as_alt = "OnlyLeft"
+option_as_alt = "onlyleft"
+startup_mode = "maximized"
 
 [window.dimensions]
 columns = 199
