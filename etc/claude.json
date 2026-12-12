@@ -1,24 +1,18 @@
 {
-  "agentPushNotifEnabled": false,
   "allowedMcpServers": [],
   "attribution": {
     "commit": "",
     "pr": ""
   },
-  "autoCompactEnabled": true,
   "autoMemoryEnabled": false,
   "awaySummaryEnabled": false,
-  "effortLevel": "xhigh",
   "enabledPlugins": {
     "easel@builtin": false,
-    "rust-analyzer-lsp@claude-plugins-official": false,
     "rust-analyzer-lsp@dotfiles": true
   },
   "env": {
     "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
-    "CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION": "false",
-    "CLAUDE_CODE_THRIFTY_SONIC": "false",
-    "DISABLE_AUTOUPDATER": "1"
+    "CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION": "false"
   },
   "extraKnownMarketplaces": {
     "dotfiles": {
@@ -64,35 +58,16 @@
   },
   "model": "fable",
   "modelSettings": {
-    "claude-fable-5-1": {
-      "effortLevel": "high"
-    },
     "claude-fable-5-2": {
-      "autoCompactWindow": "auto",
       "effortLevel": "xhigh"
     },
     "claude-opus-5-5": {
       "effortLevel": "high"
     }
   },
-  "permissions": {
-    "allow": [
-      "Bash(cargo dep *)",
-      "Bash(rg --files)"
-    ]
-  },
-  "pluginConfigs": {
-    "agents-md@builtin": {
-      "options": {
-        "instructionFiles": "claude-md-and-agents-md"
-      }
-    }
-  },
-  "preferredNotifChannel": "notifications_disabled",
   "remoteControlAtStartup": false,
   "skipDangerousModePermissionPrompt": true,
   "spinnerTipsEnabled": false,
-  "theme": "dark",
   "tui": "fullscreen",
   "verbose": true
 }
