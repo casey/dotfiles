@@ -59,7 +59,7 @@
   "model": "fable",
   "modelSettings": {
     "claude-fable-5-2": {
-      "effortLevel": "xhigh"
+      "effortLevel": "high"
     },
     "claude-opus-5-5": {
       "effortLevel": "high"
