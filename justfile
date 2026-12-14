@@ -102,3 +102,6 @@ dia-x2160:
 bootstrap-lab:
   scp box/lab/{bootstrap,configuration.nix} ~/.ssh/id_ed25519.pub root@74.207.251.176:
   ssh root@74.207.251.176 ./bootstrap
+
+update-spellfile:
+  git commit -m "Update spellfile" -- etc/vim/spellfile.add
