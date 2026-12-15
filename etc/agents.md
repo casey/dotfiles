@@ -1,7 +1,8 @@
 Dear Agents
 ===========
 
-Do not change anything on GitHub.
+Treat git and GitHub as read-only unless told otherwise. However, do use `git
+mv` to move files.
 
 Do not write or modify comments or documentation, aside from obvious or
 mechanical changes. Instead, add TODOs where comments or documentation should be
