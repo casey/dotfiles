@@ -1,10 +1,11 @@
 Dear Agents
 ===========
 
-Do not write comments or documentation, or modify existing comments or
-documentation. Instead, add TODOs where comments or documentation should be
-added or updated that explain what should be done and why. I will resolve TODOs
-before committing.
+Do not change anything on GitHub.
+
+Do not write or modify comments or documentation, aside from obvious or
+mechanical changes. Instead, add TODOs where comments or documentation should be
+added or updated. I will resolve TODOs before committing.
 
 Do not enter plan mode unless explicitly asked.
 
