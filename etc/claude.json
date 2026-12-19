@@ -7,7 +7,7 @@
   "autoMemoryEnabled": false,
   "awaySummaryEnabled": false,
   "enabledPlugins": {
-    "easel@builtin": false,
+    "cc-plugin-plan@builtin": false,
     "rust-analyzer-lsp@dotfiles": true
   },
   "env": {
